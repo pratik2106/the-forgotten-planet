@@ -1,7 +1,9 @@
+import { PhaserGame } from './components/PhaserGame'
+
 function App() {
   return (
     <main>
-      <h1>The Forgotten Planet</h1>
+      <PhaserGame />
     </main>
   )
 }

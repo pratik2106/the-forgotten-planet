@@ -9,11 +9,8 @@ body {
   margin: 0;
 }
 
-main {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 1rem;
-  box-sizing: border-box;
-  text-align: center;
+.game-container {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
 }

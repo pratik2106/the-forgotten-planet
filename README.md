@@ -1,6 +1,6 @@
 # The Forgotten Planet
 
-A browser game built with React, Vite and TypeScript.
+A browser game built with React, Vite, TypeScript and Phaser 3.
 
 ## Commands
 
