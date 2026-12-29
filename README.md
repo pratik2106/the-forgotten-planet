@@ -8,8 +8,6 @@ A browser game built with React, Vite, TypeScript and Three.js (React Three Fibe
 - WASD or arrow keys: move
 - Esc: release the mouse
 
-The earlier 2D version is at `/?2d`.
-
 ## Commands
 
 - `npm install`: install dependencies

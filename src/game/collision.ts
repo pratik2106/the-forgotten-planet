@@ -1,4 +1,4 @@
-import { ROCKS, WALL_THICKNESS, WORLD_HEIGHT, WORLD_WIDTH } from '../game/world'
+import { PLAYER_START, ROCKS, WALL_THICKNESS, WORLD_HEIGHT, WORLD_WIDTH } from './map'
 
 // The map is laid out in pixels. In 3D, x stays x and the map's y becomes z.
 const PIXELS_PER_METER = 40
@@ -6,6 +6,11 @@ const PIXELS_PER_METER = 40
 export const WORLD_SIZE = {
   x: WORLD_WIDTH / PIXELS_PER_METER,
   z: WORLD_HEIGHT / PIXELS_PER_METER,
+}
+
+export const START = {
+  x: (PLAYER_START.x - WORLD_WIDTH / 2) / PIXELS_PER_METER,
+  z: (PLAYER_START.y - WORLD_HEIGHT / 2) / PIXELS_PER_METER,
 }
 
 const WALL_HEIGHT = 3

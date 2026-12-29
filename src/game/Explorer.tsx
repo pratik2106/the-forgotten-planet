@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { type Group, MathUtils, Vector3 } from 'three'
-import { clearDistance, moveWithCollisions } from './collision'
+import { clearDistance, moveWithCollisions, START } from './collision'
 import { useControls } from './useControls'
 
 const SPEED = 5.5 // meters per second
@@ -13,6 +13,7 @@ const CAMERA_TARGET_HEIGHT = 1.6
 const CAMERA_RETURN_SPEED = 4 // higher = moves back out faster after an obstacle
 const HIDE_EXPLORER_DISTANCE = 1
 
+const START_POSITION = [START.x, 0, START.z] as const
 const START_ROTATION = [0, Math.PI, 0] as const // back to the camera
 
 export function Explorer() {
@@ -68,7 +69,7 @@ export function Explorer() {
 
   // Placeholder model, facing +z.
   return (
-    <group ref={groupRef} rotation={START_ROTATION}>
+    <group ref={groupRef} position={START_POSITION} rotation={START_ROTATION}>
       <mesh position={[0, 0.7, 0]} castShadow>
         <capsuleGeometry args={[0.3, 0.8, 8, 16]} />
         <meshStandardMaterial color="#f2a65a" />
