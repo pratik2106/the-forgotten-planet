@@ -14,3 +14,16 @@ body {
   height: 100dvh;
   overflow: hidden;
 }
+
+.controls-hint {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgb(13 17 23 / 75%);
+  pointer-events: none;
+}
