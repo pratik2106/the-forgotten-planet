@@ -1,7 +1,9 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { type Group, MathUtils, Vector3 } from 'three'
-import { clearDistance, moveWithCollisions, START } from './collision'
+import { clearDistance, moveWithCollisions } from './collision'
+import { updateNearby } from './gameState'
+import { PLAYER_START } from './map'
 import { useControls } from './useControls'
 
 const SPEED = 5.5 // meters per second
@@ -13,7 +15,7 @@ const CAMERA_TARGET_HEIGHT = 1.6
 const CAMERA_RETURN_SPEED = 4 // higher = moves back out faster after an obstacle
 const HIDE_EXPLORER_DISTANCE = 1
 
-const START_POSITION = [START.x, 0, START.z] as const
+const START_POSITION = [PLAYER_START.x, 0, PLAYER_START.z] as const
 const START_ROTATION = [0, Math.PI, 0] as const // back to the camera
 
 export function Explorer() {
@@ -46,6 +48,8 @@ export function Explorer() {
       ) - Math.PI
       group.rotation.y += turn * (1 - Math.exp(-TURN_SPEED * delta))
     }
+
+    updateNearby(group.position.x, group.position.z)
 
     target.current.copy(group.position)
     target.current.y += CAMERA_TARGET_HEIGHT

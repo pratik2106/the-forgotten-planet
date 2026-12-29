@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
+import { interact } from './gameState'
 
 const MOUSE_SENSITIVITY = 0.0025 // radians per pixel
 const MIN_PITCH = -0.2
@@ -52,6 +53,7 @@ export function useControls() {
       (event) => {
         // Browser shortcuts such as Cmd+D can swallow the key release.
         if (event.metaKey || event.ctrlKey || event.altKey) return releaseAll()
+        if (event.code === 'KeyE' && !event.repeat) interact()
         if (!ALL_KEYS.includes(event.code)) return
         event.preventDefault()
         controls.held.add(event.code)

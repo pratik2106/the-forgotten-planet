@@ -1,26 +1,10 @@
-import { PLAYER_START, ROCKS, WALL_THICKNESS, WORLD_HEIGHT, WORLD_WIDTH } from './map'
-
-// The map is laid out in pixels. In 3D, x stays x and the map's y becomes z.
-const PIXELS_PER_METER = 40
-
-export const WORLD_SIZE = {
-  x: WORLD_WIDTH / PIXELS_PER_METER,
-  z: WORLD_HEIGHT / PIXELS_PER_METER,
-}
-
-export const START = {
-  x: (PLAYER_START.x - WORLD_WIDTH / 2) / PIXELS_PER_METER,
-  z: (PLAYER_START.y - WORLD_HEIGHT / 2) / PIXELS_PER_METER,
-}
-
-const WALL_HEIGHT = 3
-const ROCK_HEIGHTS = [1.2, 2.6, 1.8, 3.6, 0.9, 2.2, 4.4]
+import { ROCKS, SHIP, SHIP_PARTS, WALL, WORLD_SIZE } from './map'
 
 const PLAYER_HALF_WIDTH = 0.35
 const CAMERA_CLEARANCE = 0.25 // must be smaller than PLAYER_HALF_WIDTH
 
 export interface Obstacle {
-  kind: 'rock' | 'wall'
+  kind: 'rock' | 'wall' | 'ship'
   minX: number
   maxX: number
   minZ: number
@@ -34,37 +18,43 @@ export interface Point {
   z: number
 }
 
-function fromMap(
-  kind: Obstacle['kind'],
-  height: number,
-  rect: { x: number; y: number; width: number; height: number },
-): Obstacle {
-  const centerX = (rect.x - WORLD_WIDTH / 2) / PIXELS_PER_METER
-  const centerZ = (rect.y - WORLD_HEIGHT / 2) / PIXELS_PER_METER
-  const halfX = rect.width / 2 / PIXELS_PER_METER
-  const halfZ = rect.height / 2 / PIXELS_PER_METER
+interface Block {
+  x: number
+  z: number
+  width: number
+  depth: number
+  height: number
+}
+
+function toObstacle(kind: Obstacle['kind'], block: Block): Obstacle {
   return {
     kind,
-    height,
-    minX: centerX - halfX,
-    maxX: centerX + halfX,
-    minZ: centerZ - halfZ,
-    maxZ: centerZ + halfZ,
+    height: block.height,
+    minX: block.x - block.width / 2,
+    maxX: block.x + block.width / 2,
+    minZ: block.z - block.depth / 2,
+    maxZ: block.z + block.depth / 2,
   }
 }
 
-const half = WALL_THICKNESS / 2
+const { thickness, height } = WALL
+const wallX = (WORLD_SIZE.x - thickness) / 2
+const wallZ = (WORLD_SIZE.z - thickness) / 2
+
+const WALLS: Block[] = [
+  { x: 0, z: -wallZ, width: WORLD_SIZE.x, depth: thickness, height },
+  { x: 0, z: wallZ, width: WORLD_SIZE.x, depth: thickness, height },
+  { x: -wallX, z: 0, width: thickness, depth: WORLD_SIZE.z, height },
+  { x: wallX, z: 0, width: thickness, depth: WORLD_SIZE.z, height },
+]
 
 export const OBSTACLES: Obstacle[] = [
-  { x: WORLD_WIDTH / 2, y: half, width: WORLD_WIDTH, height: WALL_THICKNESS },
-  { x: WORLD_WIDTH / 2, y: WORLD_HEIGHT - half, width: WORLD_WIDTH, height: WALL_THICKNESS },
-  { x: half, y: WORLD_HEIGHT / 2, width: WALL_THICKNESS, height: WORLD_HEIGHT },
-  { x: WORLD_WIDTH - half, y: WORLD_HEIGHT / 2, width: WALL_THICKNESS, height: WORLD_HEIGHT },
+  ...WALLS.map((wall) => toObstacle('wall', wall)),
+  ...ROCKS.map((rock) => toObstacle('rock', rock)),
+  ...SHIP_PARTS.map((part) =>
+    toObstacle('ship', { ...part, x: SHIP.x + part.x, z: SHIP.z + part.z }),
+  ),
 ]
-  .map((wall) => fromMap('wall', WALL_HEIGHT, wall))
-  .concat(
-    ROCKS.map((rock, i) => fromMap('rock', ROCK_HEIGHTS[i % ROCK_HEIGHTS.length], rock)),
-  )
 
 function findOverlap(x: number, z: number) {
   const r = PLAYER_HALF_WIDTH

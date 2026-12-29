@@ -1,9 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
 import { type InstancedMesh, Object3D } from 'three'
-import { OBSTACLES, WORLD_SIZE } from './collision'
+import { OBSTACLES } from './collision'
+import { WORLD_SIZE } from './map'
 
 const PEBBLE_COUNT = 900
 const COLORS = { rock: '#8a7a66', wall: '#5b5566' }
+
+// The ship is solid too, but Ship.tsx draws it.
+const BLOCKS = OBSTACLES.flatMap((o) => (o.kind === 'ship' ? [] : [{ ...o, color: COLORS[o.kind] }]))
 
 // Always gives the same sequence, so pebbles are in the same places every time.
 function createRandom(seed: number) {
@@ -50,7 +54,7 @@ export function World() {
         <meshStandardMaterial color="#7d6a5a" />
       </mesh>
       <Pebbles />
-      {OBSTACLES.map((o, i) => (
+      {BLOCKS.map((o, i) => (
         <mesh
           key={i}
           position={[(o.minX + o.maxX) / 2, o.height / 2, (o.minZ + o.maxZ) / 2]}
@@ -58,7 +62,7 @@ export function World() {
           receiveShadow
         >
           <boxGeometry args={[o.maxX - o.minX, o.height, o.maxZ - o.minZ]} />
-          <meshStandardMaterial color={COLORS[o.kind]} />
+          <meshStandardMaterial color={o.color} />
         </mesh>
       ))}
     </>

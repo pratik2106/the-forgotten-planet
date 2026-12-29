@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Explorer } from './Explorer'
+import { Hud } from './Hud'
+import { Resources } from './Resources'
+import { Ship } from './Ship'
 import { World } from './World'
 
 const SKY_COLOR = '#c98f78'
@@ -34,11 +37,11 @@ export function Game3D() {
           shadow-normalBias={0.05}
         />
         <World />
+        <Ship />
+        <Resources />
         <Explorer />
       </Canvas>
-      {!mouseCaptured && (
-        <p className="controls-hint">Click or drag to look around · WASD or arrow keys to move</p>
-      )}
+      <Hud showControls={!mouseCaptured} />
     </div>
   )
 }
