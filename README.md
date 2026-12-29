@@ -2,6 +2,10 @@
 
 A browser game built with React, Vite, TypeScript and Phaser 3.
 
+## Controls
+
+- WASD or arrow keys: move
+
 ## Commands
 
 - `npm install`: install dependencies

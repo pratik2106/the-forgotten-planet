@@ -15,6 +15,10 @@ export function createGame(parent: HTMLElement): Phaser.Game {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    physics: {
+      default: 'arcade',
+      arcade: { gravity: { x: 0, y: 0 } },
+    },
     // Howler.js will handle all sound, so Phaser's audio system stays off.
     audio: { noAudio: true },
     scene: [MainScene],
