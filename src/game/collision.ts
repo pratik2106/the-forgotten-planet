@@ -1,10 +1,10 @@
-import { ROCKS, SHIP, SHIP_PARTS, WALL, WORLD_SIZE } from './map'
+import { BEACON, ROCKS, SHIP, SHIP_PARTS, WALL, WORLD_SIZE } from './map'
 
 const PLAYER_HALF_WIDTH = 0.35
 const CAMERA_CLEARANCE = 0.25 // must be smaller than PLAYER_HALF_WIDTH
 
 export interface Obstacle {
-  kind: 'rock' | 'wall' | 'ship'
+  kind: 'rock' | 'wall' | 'ship' | 'beacon'
   minX: number
   maxX: number
   minZ: number
@@ -54,6 +54,7 @@ export const OBSTACLES: Obstacle[] = [
   ...SHIP_PARTS.map((part) =>
     toObstacle('ship', { ...part, x: SHIP.x + part.x, z: SHIP.z + part.z }),
   ),
+  toObstacle('beacon', BEACON),
 ]
 
 function findOverlap(x: number, z: number) {

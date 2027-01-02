@@ -15,8 +15,8 @@ const SMOKE_SPEED = 0.07 // how much of the full height a puff rises each second
 const SMOKE_COLOR = new Color('#3a3034')
 const SMOKE_NIGHT_COLOR = new Color('#a3402a') // lit from below by the emergency light
 
-const BEACON_COLOR = '#ff5a36'
-const BEACON_INTENSITY = 60
+const TAIL_LIGHT_COLOR = '#ff5a36'
+const TAIL_LIGHT_INTENSITY = 60
 
 /** A dot that fades out toward its edge, for soft smoke and glows. */
 function createSoftDot() {
@@ -68,7 +68,7 @@ function Smoke() {
 }
 
 /** A failing emergency light on the tail. It also helps players find the ship at night. */
-function Beacon() {
+function TailLight() {
   const lightRef = useRef<PointLight>(null)
   const glowRef = useRef<Sprite>(null)
   const time = useRef(0)
@@ -83,7 +83,7 @@ function Beacon() {
     const brightness = pulse * flicker
     const darkness = getDarkness(getTotalHours())
 
-    if (lightRef.current) lightRef.current.intensity = BEACON_INTENSITY * brightness * darkness
+    if (lightRef.current) lightRef.current.intensity = TAIL_LIGHT_INTENSITY * brightness * darkness
     if (glowRef.current) {
       glowRef.current.material.opacity = brightness * (0.35 + 0.65 * darkness)
       glowRef.current.scale.setScalar(1.2 + 3 * darkness)
@@ -94,12 +94,12 @@ function Beacon() {
     <group position={[3.6, 3.75, 0]}>
       <mesh>
         <sphereGeometry args={[0.13, 16, 12]} />
-        <meshBasicMaterial color={BEACON_COLOR} fog={false} />
+        <meshBasicMaterial color={TAIL_LIGHT_COLOR} fog={false} />
       </mesh>
       <sprite ref={glowRef}>
-        <spriteMaterial map={texture} color={BEACON_COLOR} depthWrite={false} fog={false} />
+        <spriteMaterial map={texture} color={TAIL_LIGHT_COLOR} depthWrite={false} fog={false} />
       </sprite>
-      <pointLight ref={lightRef} color={BEACON_COLOR} intensity={0} distance={22} />
+      <pointLight ref={lightRef} color={TAIL_LIGHT_COLOR} intensity={0} distance={22} />
     </group>
   )
 }
@@ -155,7 +155,7 @@ export function Ship() {
       </mesh>
 
       <Smoke />
-      <Beacon />
+      <TailLight />
     </group>
   )
 }

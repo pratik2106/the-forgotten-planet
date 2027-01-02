@@ -13,32 +13,29 @@ export const SHIP_PARTS = [
   { x: 0.6, z: 3, width: 2.4, depth: 3, height: 1.7 }, // wing
 ]
 
-export type ResourceKind = 'scrap' | 'circuit'
+// The emergency beacon, a few steps from where the player starts.
+export const BEACON = { x: 4.2, z: 0.6, width: 1.2, depth: 1.2, height: 3.1 }
 
+export type ResourceKind = 'scrap' | 'crystal' | 'component'
+
+// Exactly what the first mission needs: 5 scraps, 3 crystals and 3 components.
 export const RESOURCES: { id: string; kind: ResourceKind; x: number; z: number }[] = [
   // Around the ship
   { id: 'scrap-1', kind: 'scrap', x: -4, z: 1 },
   { id: 'scrap-2', kind: 'scrap', x: 5.5, z: -1.5 },
   { id: 'scrap-3', kind: 'scrap', x: 7.5, z: -6 },
   { id: 'scrap-4', kind: 'scrap', x: -8, z: -4.5 },
-  { id: 'circuit-1', kind: 'circuit', x: 3.5, z: -8.5 },
   { id: 'scrap-5', kind: 'scrap', x: 11, z: 3 },
-  { id: 'scrap-6', kind: 'scrap', x: -3, z: 13 },
-  { id: 'circuit-2', kind: 'circuit', x: -13, z: 4 },
 
-  // Farther out
-  { id: 'scrap-7', kind: 'scrap', x: 15, z: -16 },
-  { id: 'scrap-8', kind: 'scrap', x: -16, z: -12 },
-  { id: 'circuit-3', kind: 'circuit', x: 12, z: 16 },
-  { id: 'scrap-9', kind: 'scrap', x: 24, z: 5 },
-  { id: 'scrap-10', kind: 'scrap', x: -24, z: 8 },
-  { id: 'circuit-4', kind: 'circuit', x: -32, z: -10 },
+  // Farther out, thrown clear in the crash
+  { id: 'component-1', kind: 'component', x: 15, z: -16 },
+  { id: 'component-2', kind: 'component', x: -16, z: -12 },
+  { id: 'component-3', kind: 'component', x: 12, z: 16 },
 
   // Near the edges
-  { id: 'scrap-11', kind: 'scrap', x: 36, z: -21 },
-  { id: 'circuit-5', kind: 'circuit', x: 44, z: 20 },
-  { id: 'scrap-12', kind: 'scrap', x: -42, z: 22 },
-  { id: 'circuit-6', kind: 'circuit', x: -44, z: -23 },
+  { id: 'crystal-1', kind: 'crystal', x: 44, z: 20 },
+  { id: 'crystal-2', kind: 'crystal', x: -42, z: 22 },
+  { id: 'crystal-3', kind: 'crystal', x: -44, z: -23 },
 ]
 
 // x and z are the center of each rock. Leave at least 1.5 between rocks, and

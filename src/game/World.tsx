@@ -7,8 +7,10 @@ import { createRandom } from './random'
 const PEBBLE_COUNT = 900
 const COLORS = { rock: '#8a7a66', wall: '#5b5566' }
 
-// The ship is solid too, but Ship.tsx draws it.
-const BLOCKS = OBSTACLES.flatMap((o) => (o.kind === 'ship' ? [] : [{ ...o, color: COLORS[o.kind] }]))
+// The ship and the beacon are solid too, but they have their own files.
+const BLOCKS = OBSTACLES.flatMap((o) => 
+  o.kind === 'rock' || o.kind === 'wall' ? [{ ...o, color: COLORS[o.kind] }] : [],
+)
 
 function Pebbles() {
   const meshRef = useRef<InstancedMesh>(null)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { Beacon } from './Beacon'
 import { Explorer } from './Explorer'
 import { Hud } from './Hud'
 import { Resources } from './Resources'
@@ -22,6 +23,7 @@ export function Game3D() {
         <Sky />
         <World />
         <Ship />
+        <Beacon />
         <Resources />
         <Explorer />
       </Canvas>

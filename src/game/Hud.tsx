@@ -1,33 +1,54 @@
-import { countResources, useGameState } from './gameState'
-import { type ResourceKind, RESOURCES } from './map'
+import {
+  countResources,
+  type GameState,
+  hasAllParts,
+  RESOURCE_KINDS,
+  RESOURCE_NAMES,
+  useGameState,
+} from './gameState'
+import { RESOURCES } from './map'
 
-const NAMES: Record<ResourceKind, string> = {
-  scrap: 'Scrap metal',
-  circuit: 'Circuit parts',
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
+
+function getObjective({ beacon, collected }: GameState) {
+  if (beacon === 'active') return 'Wait for a reply'
+  if (beacon === 'repaired') return 'Activate the beacon'
+  return hasAllParts(collected) ? 'Return to the beacon and repair it' : 'Find the repair parts'
 }
-const PICKUP_NAMES: Record<ResourceKind, string> = {
-  scrap: 'scrap metal',
-  circuit: 'circuit part',
+
+/** What the E key would do right now, or null when there is nothing to use. */
+function getPrompt({ nearbyId, nearBeacon, beacon, collected }: GameState) {
+  const nearby = RESOURCES.find((resource) => resource.id === nearbyId)
+  if (nearby) return `Pick up ${RESOURCE_NAMES[nearby.kind].one}`
+  if (!nearBeacon || beacon === 'active') return null
+  if (beacon === 'repaired') return 'Activate beacon'
+  return hasAllParts(collected) ? 'Repair beacon' : 'Check beacon'
 }
-const KINDS: ResourceKind[] = ['scrap', 'circuit']
 
 export function Hud({ showControls }: { showControls: boolean }) {
-  const { message, collected, nearbyId, day, phase } = useGameState()
-  const nearby = RESOURCES.find((resource) => resource.id === nearbyId)
+  const state = useGameState()
+  const { message, collected, beacon, day, phase } = state
+  const prompt = getPrompt(state)
 
   return (
     <div className="hud">
       <p className="hud-clock">{`Day ${day} · ${phase}`}</p>
-      <ul className="hud-counts">
-        {KINDS.map((kind) => {
-          const { found, total } = countResources(kind, collected)
-          return (
-            <li key={kind}>
-              {NAMES[kind]} <strong>{`${found} / ${total}`}</strong>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="hud-mission">
+        {/* The repair uses up the parts, so the counts are only shown before it. */}
+        {beacon === 'damaged' && (
+          <ul>
+            {RESOURCE_KINDS.map((kind) => {
+              const { found, total } = countResources(kind, collected)
+              return (
+                <li key={kind}>
+                  {capitalize(RESOURCE_NAMES[kind].many)} <strong>{`${found} / ${total}`}</strong>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        <p className="hud-objective">{getObjective(state)}</p>
+      </div>
 
       <div className="hud-bottom">
         {message !== null && (
@@ -39,9 +60,9 @@ export function Hud({ showControls }: { showControls: boolean }) {
             </p>
           </div>
         )}
-        {message === null && nearby && (
+        {message === null && prompt !== null && (
           <p className="hud-prompt">
-            <kbd>E</kbd> Pick up {PICKUP_NAMES[nearby.kind]}
+            <kbd>E</kbd> {prompt}
           </p>
         )}
         {showControls && (
