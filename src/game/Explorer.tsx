@@ -1,8 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { type Group, MathUtils, Vector3 } from 'three'
+import { type Group, MathUtils, Object3D, Vector3 } from 'three'
 import { clearDistance, moveWithCollisions } from './collision'
-import { updateNearby } from './gameState'
+import { updateNearby, useGameState } from './gameState'
 import { PLAYER_START } from './map'
 import { useControls } from './useControls'
 
@@ -15,11 +15,46 @@ const CAMERA_TARGET_HEIGHT = 1.6
 const CAMERA_RETURN_SPEED = 4 // higher = moves back out faster after an obstacle
 const HIDE_EXPLORER_DISTANCE = 1
 
+const LAMP_INTENSITY = 160
+
 const START_POSITION = [PLAYER_START.x, 0, PLAYER_START.z] as const
 const START_ROTATION = [0, Math.PI, 0] as const // back to the camera
 
+function HelmetLamp() {
+  const { lampOn } = useGameState()
+  const [target] = useState(() => new Object3D())
+
+  // Always present, only dimmed to zero: adding or removing a light makes
+  // Three.js rebuild every material, which causes a visible stutter.
+  return (
+    <>
+      <primitive object={target} position={[0, 0.8, 7]} />
+      <spotLight
+        position={[0, 1.75, 0.3]}
+        target={target}
+        color="#fff1d6"
+        intensity={lampOn ? LAMP_INTENSITY : 0}
+        angle={0.62}
+        penumbra={0.7}
+        distance={30}
+      />
+    </>
+  )
+}
+
+function LampBulb() {
+  const { lampOn } = useGameState()
+  return (
+    <mesh position={[0, 1.75, 0.2]}>
+      <sphereGeometry args={[0.06, 12, 8]} />
+      <meshBasicMaterial color={lampOn ? '#fff6e0' : '#3a3a3a'} />
+    </mesh>
+  )
+}
+
 export function Explorer() {
   const groupRef = useRef<Group>(null)
+  const modelRef = useRef<Group>(null)
   const cameraDistance = useRef(CAMERA_DISTANCE)
   const target = useRef(new Vector3())
   const direction = useRef(new Vector3())
@@ -68,28 +103,34 @@ export function Explorer() {
       .copy(target.current)
       .addScaledVector(direction.current, cameraDistance.current)
     camera.lookAt(target.current)
-    group.visible = cameraDistance.current > HIDE_EXPLORER_DISTANCE
+    if (modelRef.current) {
+      modelRef.current.visible = cameraDistance.current > HIDE_EXPLORER_DISTANCE
+    }
   })
 
   // Placeholder model, facing +z.
   return (
     <group ref={groupRef} position={START_POSITION} rotation={START_ROTATION}>
-      <mesh position={[0, 0.7, 0]} castShadow>
-        <capsuleGeometry args={[0.3, 0.8, 8, 16]} />
-        <meshStandardMaterial color="#f2a65a" />
-      </mesh>
-      <mesh position={[0, 1.55, 0]} castShadow>
-        <sphereGeometry args={[0.27, 24, 16]} />
-        <meshStandardMaterial color="#f4ede4" />
-      </mesh>
-      <mesh position={[0, 1.57, 0.14]}>
-        <sphereGeometry args={[0.19, 24, 16]} />
-        <meshStandardMaterial color="#1b2432" roughness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.9, -0.33]} castShadow>
-        <boxGeometry args={[0.42, 0.55, 0.24]} />
-        <meshStandardMaterial color="#5c6b73" />
-      </mesh>
+      <group ref={modelRef}>
+        <mesh position={[0, 0.7, 0]} castShadow>
+          <capsuleGeometry args={[0.3, 0.8, 8, 16]} />
+          <meshStandardMaterial color="#f2a65a" />
+        </mesh>
+        <mesh position={[0, 1.55, 0]} castShadow>
+          <sphereGeometry args={[0.27, 24, 16]} />
+          <meshStandardMaterial color="#f4ede4" />
+        </mesh>
+        <mesh position={[0, 1.57, 0.14]}>
+          <sphereGeometry args={[0.19, 24, 16]} />
+          <meshStandardMaterial color="#1b2432" roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 0.9, -0.33]} castShadow>
+          <boxGeometry args={[0.42, 0.55, 0.24]} />
+          <meshStandardMaterial color="#5c6b73" />
+        </mesh>
+        <LampBulb />
+      </group>
+      <HelmetLamp />
     </group>
   )
 }

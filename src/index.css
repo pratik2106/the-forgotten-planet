@@ -28,12 +28,20 @@ body {
   padding: 0;
 }
 
+.hud-clock,
 .hud-counts,
 .hud-message,
 .hud-prompt,
 .hud-controls {
   border-radius: 0.5rem;
   background: rgb(13 17 23 / 78%);
+}
+
+.hud .hud-clock {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.75rem 1rem;
 }
 
 .hud .hud-counts {

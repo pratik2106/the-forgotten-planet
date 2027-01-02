@@ -12,11 +12,12 @@ const PICKUP_NAMES: Record<ResourceKind, string> = {
 const KINDS: ResourceKind[] = ['scrap', 'circuit']
 
 export function Hud({ showControls }: { showControls: boolean }) {
-  const { message, collected, nearbyId } = useGameState()
+  const { message, collected, nearbyId, day, phase } = useGameState()
   const nearby = RESOURCES.find((resource) => resource.id === nearbyId)
 
   return (
     <div className="hud">
+      <p className="hud-clock">{`Day ${day} · ${phase}`}</p>
       <ul className="hud-counts">
         {KINDS.map((kind) => {
           const { found, total } = countResources(kind, collected)
@@ -44,7 +45,7 @@ export function Hud({ showControls }: { showControls: boolean }) {
           </p>
         )}
         {showControls && (
-          <p className="hud-controls">Click or drag to look around · WASD or arrow keys to move</p>
+          <p className="hud-controls">Click or drag to look around · WASD or arrow keys to move · F for lamp</p>
         )}
       </div>
     </div>

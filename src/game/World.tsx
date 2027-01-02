@@ -2,21 +2,13 @@ import { useLayoutEffect, useRef } from 'react'
 import { type InstancedMesh, Object3D } from 'three'
 import { OBSTACLES } from './collision'
 import { WORLD_SIZE } from './map'
+import { createRandom } from './random'
 
 const PEBBLE_COUNT = 900
 const COLORS = { rock: '#8a7a66', wall: '#5b5566' }
 
 // The ship is solid too, but Ship.tsx draws it.
 const BLOCKS = OBSTACLES.flatMap((o) => (o.kind === 'ship' ? [] : [{ ...o, color: COLORS[o.kind] }]))
-
-// Always gives the same sequence, so pebbles are in the same places every time.
-function createRandom(seed: number) {
-  let value = seed
-  return () => {
-    value = (value * 16807) % 2147483647
-    return value / 2147483647
-  }
-}
 
 function Pebbles() {
   const meshRef = useRef<InstancedMesh>(null)

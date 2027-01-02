@@ -7,7 +7,10 @@ A browser game built with React, Vite, TypeScript and Three.js (React Three Fibe
 - Click the game, then move the mouse: look around (or hold the button and drag)
 - WASD or arrow keys: move
 - E: pick up items and close messages
+- F: turn the helmet lamp on or off
 - Esc: release the mouse
+
+For testing, adding `?hour=22` to the address starts the game at that hour.
 
 ## Commands
 

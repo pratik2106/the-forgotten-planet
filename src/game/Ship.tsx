@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { CanvasTexture, type Group, type Sprite } from 'three'
+import { CanvasTexture, Color, type Group, type PointLight, type Sprite } from 'three'
+import { getDarkness, getTotalHours } from './dayCycle'
 import { SHIP } from './map'
 
 const HULL_COLOR = '#d9d4cb'
@@ -11,8 +12,14 @@ const SMOKE_PUFFS = 36
 const SMOKE_HEIGHT = 18 // meters, tall enough to see over every rock
 const SMOKE_SPEED = 0.07 // how much of the full height a puff rises each second
 
-/** A dot that fades out toward its edge, so overlapping puffs look soft. */
-function createPuffTexture() {
+const SMOKE_COLOR = new Color('#3a3034')
+const SMOKE_NIGHT_COLOR = new Color('#a3402a') // lit from below by the emergency light
+
+const BEACON_COLOR = '#ff5a36'
+const BEACON_INTENSITY = 60
+
+/** A dot that fades out toward its edge, for soft smoke and glows. */
+function createSoftDot() {
   const size = 64
   const canvas = document.createElement('canvas')
   canvas.width = size
@@ -30,12 +37,13 @@ function createPuffTexture() {
 }
 
 function Smoke() {
-  const [texture] = useState(createPuffTexture)
+  const [texture] = useState(createSoftDot)
   const groupRef = useRef<Group>(null)
   const time = useRef(0)
 
   useFrame((_, delta) => {
     time.current += delta
+    const darkness = getDarkness(getTotalHours())
     groupRef.current?.children.forEach((child, i) => {
       const puff = child as Sprite
       const rise = (i / SMOKE_PUFFS + time.current * SMOKE_SPEED) % 1
@@ -43,6 +51,7 @@ function Smoke() {
       puff.scale.setScalar(1.2 + rise * 5)
       // Fade in at the bottom and out at the top.
       puff.material.opacity = 0.7 * Math.min(1, rise * 8) * (1 - rise)
+      puff.material.color.lerpColors(SMOKE_COLOR, SMOKE_NIGHT_COLOR, darkness * (1 - rise))
     })
   })
 
@@ -51,9 +60,46 @@ function Smoke() {
     <group ref={groupRef} position={[2.8, 2, 0]}>
       {Array.from({ length: SMOKE_PUFFS }, (_, i) => (
         <sprite key={i}>
-          <spriteMaterial map={texture} color="#3a3034" opacity={0} depthWrite={false} fog={false} />
+          <spriteMaterial map={texture} opacity={0} depthWrite={false} fog={false} />
         </sprite>
       ))}
+    </group>
+  )
+}
+
+/** A failing emergency light on the tail. It also helps players find the ship at night. */
+function Beacon() {
+  const lightRef = useRef<PointLight>(null)
+  const glowRef = useRef<Sprite>(null)
+  const time = useRef(0)
+  const [texture] = useState(createSoftDot)
+
+  useFrame((_, delta) => {
+    time.current += delta
+    const t = time.current
+    // A slow pulse with an irregular flicker on top. It never goes fully dark.
+    const pulse = 0.65 + 0.35 * Math.sin(t * 2.2)
+    const flicker = Math.sin(t * 23) * Math.sin(t * 7.3) > 0.7 ? 0.5 : 1
+    const brightness = pulse * flicker
+    const darkness = getDarkness(getTotalHours())
+
+    if (lightRef.current) lightRef.current.intensity = BEACON_INTENSITY * brightness * darkness
+    if (glowRef.current) {
+      glowRef.current.material.opacity = brightness * (0.35 + 0.65 * darkness)
+      glowRef.current.scale.setScalar(1.2 + 3 * darkness)
+    }
+  })
+
+  return (
+    <group position={[3.6, 3.75, 0]}>
+      <mesh>
+        <sphereGeometry args={[0.13, 16, 12]} />
+        <meshBasicMaterial color={BEACON_COLOR} fog={false} />
+      </mesh>
+      <sprite ref={glowRef}>
+        <spriteMaterial map={texture} color={BEACON_COLOR} depthWrite={false} fog={false} />
+      </sprite>
+      <pointLight ref={lightRef} color={BEACON_COLOR} intensity={0} distance={22} />
     </group>
   )
 }
@@ -109,6 +155,7 @@ export function Ship() {
       </mesh>
 
       <Smoke />
+      <Beacon />
     </group>
   )
 }
